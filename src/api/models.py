@@ -1,6 +1,7 @@
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import String, Boolean
 from sqlalchemy.orm import Mapped, mapped_column
+from werkzeug.security import generate_password_hash, check_password_hash
 
 db = SQLAlchemy()
 
@@ -10,6 +11,8 @@ class User(db.Model):
     password: Mapped[str] = mapped_column(nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean(), nullable=False)
 
+    def __repr__(self):
+        return f'<User {self.email}>'
 
     def serialize(self):
         return {
@@ -17,3 +20,11 @@ class User(db.Model):
             "email": self.email,
             # do not serialize the password, its a security breach
         }
+    
+    def set_password(self, password):
+        """Hashea la contraseña antes de guardarla"""
+        self.password = generate_password_hash(password)
+    
+    def check_password(self, password):
+        """Verifica si la contraseña es correcta"""
+        return check_password_hash(self.password, password)
